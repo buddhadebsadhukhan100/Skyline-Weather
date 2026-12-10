@@ -3,6 +3,7 @@
 A responsive weather app that shows the forecast for your current location, with city search and a 7-day outlook.
 
 **Live demo:** https://buddhadebsadhukhan100.github.io/Weather-App/
+![Skyline Weather screenshot]<img width="1080" height="2340" alt="Screenshot_20261210_122723_Chrome" src="https://github.com/user-attachments/assets/e0cb4658-fa4c-460f-9e7b-683e6c8c7499" />
 
 ## Features
 
