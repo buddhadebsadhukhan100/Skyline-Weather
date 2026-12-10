@@ -301,6 +301,28 @@ $("search").addEventListener("submit", async (e) => {
   } catch (err) { setStatus("Search failed. Check your connection and try again."); }
 });
 
+// Turn coordinates into a readable place name (BigDataCloud's free client-side endpoint, no key needed).
+async function placeName(lat, lon) {
+  try {
+    const j = await getJSON("https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en&latitude=" + lat + "&longitude=" + lon);
+    const city = j.city || j.locality || j.principalSubdivision;
+    return city ? [city, j.countryName].filter(Boolean).join(", ") : null;
+  } catch (err) { return null; }
+}
+
+// Show the weather straight away, then swap "Your location" for the real name once it arrives.
+async function useCoords(lat, lon) {
+  const place = { name: "Your location", lat, lon };
+  const namePromise = placeName(lat, lon);
+  await loadWeather(place);
+  const name = await namePromise;
+  if (name && state.place === place) {
+    place.name = name;
+    $("place").textContent = name;
+    try { localStorage.setItem("skyline:place", JSON.stringify(place)); } catch (e) {}
+  }
+}
+
 // auto = true on page load: if location isn't available, quietly use `fallback` instead of showing an error.
 function locate(auto, fallback) {
   if (!navigator.geolocation) {
@@ -309,7 +331,7 @@ function locate(auto, fallback) {
   }
   setStatus("Finding your location…");
   navigator.geolocation.getCurrentPosition(
-    (p) => loadWeather({ name: "Your location", lat: p.coords.latitude, lon: p.coords.longitude }),
+    (p) => useCoords(p.coords.latitude, p.coords.longitude),
     () => { if (auto) fallback(); else setStatus("Location access was denied. Search for a city instead."); },
     { timeout: 10000, maximumAge: 300000 }
   );
